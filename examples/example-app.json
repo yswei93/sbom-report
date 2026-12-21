@@ -25,7 +25,7 @@
   "vex": {
     "CVE-2024-38820": ["not_affected", "Needs DataBinder with disallowedFields; the app sets no disallowedFields (grep of the code and XML config)."],
     "CVE-2025-41249": ["mitigated", "Needs annotations on generic superclass methods used by Spring Security method security; @PreAuthorize is only on concrete controller methods."],
-    "CVE-2026-22732": ["fixed", "Security headers are written before the response is committed (EagerSecurityHeaders filter), so the missing-header case cannot happen."],
+    "CVE-2026-22732": ["fixed", "A servlet filter sets the security headers before the response is committed, so the missing-header case cannot happen."],
     "CVE-2024-38819": ["in_triage", "Static resources are served by the server, not Spring MVC; to be confirmed on UAT."]
   },
   "libs": {},

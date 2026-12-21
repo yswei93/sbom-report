@@ -18,6 +18,7 @@ The scripts also work on their own, without Claude.
 - [Standards](#standards)
 - [Security](#security)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## What you get
 
@@ -159,3 +160,7 @@ sbom-report/
 
 Issues and pull requests welcome. Keep the scripts on the Python standard library, and record
 changes in [CHANGELOG.md](CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/).
+
+## License
+
+[MIT](LICENSE)

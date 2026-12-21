@@ -16,3 +16,4 @@ All notable changes are recorded here. The format follows
 - `library-blockers.json`: why-not-upgraded reasons for Spring 5.3, Spring Security 5.8,
   Spring Boot 2.7, Struts 6 / OGNL, Logback 1.2, Apache Axis 1, WSS4J 1.5, Apache Tiles.
 - Documentation: README, SKILL.md, config reference, example config.
+- MIT license.
