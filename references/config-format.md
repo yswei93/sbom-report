@@ -22,7 +22,7 @@ One JSON file per application. `scripts/init_config.py` creates it; you fill in 
 | `repo` | no | string | `owner/name` (shown as a GitHub link in the SBOM) or a full URL |
 | `artifact` | no | string | What was scanned: the war/jar and any server modules it loads |
 | `platform` | no | string | e.g. `"Java 8, JBoss EAP 7.4, Spring 5"` |
-| `server` | no | object | `{"now": "<server today>", "next": "<server with Java 17 / Jakarta EE 9+>"}`, used in the why-not-upgraded text. Default `JBoss EAP 7.4` / `JBoss EAP 8`. WebLogic e.g. `WebLogic 12.2.1.4` / `WebLogic 15.1.1` (14.1.2 runs Java 17 but is still javax, so it does not clear the Jakarta blockers). Tomcat e.g. `Tomcat 9` / `Tomcat 10.1`. |
+| `server` | no | object | `{"now": "<server today>", "next": "<server with Java 17 / Jakarta EE 9+>"}`, used in the why-not-upgraded text. Filled in by `init_config.py` from `detect_server.py` (type and `next`; `now` stays TODO until the version is confirmed). Without it the report assumes `JBoss EAP 7.4` / `JBoss EAP 8` and `build_report.py` warns. WebLogic e.g. `WebLogic 12.2.1.4` / `WebLogic 15.1.1` (14.1.2 runs Java 17 but is still javax, so it does not clear the Jakarta blockers). Tomcat e.g. `Tomcat 9` / `Tomcat 10.1`. |
 | `version` | no | string | Version of the fixed state, written into the SBOM |
 | `before_label` / `after_label` | no | string | Column headings; default `Before` / `After fixes` |
 | `before_src` / `after_src` | no | string | Exactly what each state is: branch, commit, tag or deployed artifact |

@@ -157,6 +157,7 @@ sbom-report/
 ├── CHANGELOG.md
 ├── scripts/
 │   ├── scan.py                      Trivy scan of one state -> SBOM + vulnerability JSON
+│   ├── detect_server.py             application server from the app's descriptors
 │   ├── init_config.py               config skeleton from the scans; safe to rerun
 │   └── build_report.py              PDFs and CycloneDX files
 ├── references/

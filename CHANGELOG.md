@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-21
+
+### Added
+- `detect_server.py`: works out the application server (JBoss / WildFly, WebLogic, WebSphere,
+  Tomcat) from the app's deployment descriptors and pom.xml, and writes `<id>-server.json`.
+  `scan.py` runs it on every war/ear/jar/folder target.
+- `init_config.py` fills `server` from the detection; the version in production stays a TODO
+  for the user to confirm.
+- `build_report.py` lists an unconfirmed server as an open item, and warns when a config has
+  no `server` and the JBoss default is used.
+
 ## [1.2.0] - 2026-12-21
 
 ### Changed

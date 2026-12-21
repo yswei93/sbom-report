@@ -9,6 +9,8 @@ Usage: scan.py <app-id> <before|after> <target> <scan-dir>
 Writes:
   <scan-dir>/<app-id>-<state>.cdx.json   CycloneDX SBOM (inventory)
   <scan-dir>/<app-id>-<state>.json       Trivy vulnerability results for that SBOM
+  <scan-dir>/<app-id>-server.json        Application server detected from the artifact (not for a bom.json
+                                         target: run detect_server.py on the project folder instead)
 
 Environment:
   TRIVY_ARGS   extra Trivy flags, space separated; default --skip-db-update so both states use
@@ -17,6 +19,9 @@ Environment:
 Works on Windows, macOS and Linux (Python 3.8+, standard library only).
 """
 import collections, json, os, shlex, shutil, subprocess, sys, tempfile, zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import detect_server
 
 
 def die(msg, code=1):
@@ -64,6 +69,13 @@ def main():
             trivy('rootfs', args, '--quiet', '--format', 'cyclonedx', '--output', cdx, tmp)
     else:
         trivy('rootfs', args, '--quiet', '--format', 'cyclonedx', '--output', cdx, target)
+
+    if not low.endswith('.json'):
+        r = detect_server.detect([target])
+        json.dump(r, open(os.path.join(out, f'{pid}-server.json'), 'w', encoding='utf-8'), indent=1)
+        print(detect_server.report(r))
+    elif not os.path.exists(os.path.join(out, f'{pid}-server.json')):
+        print(f'Server: not detected from a bom.json. Run: detect_server.py {pid} {out} <project folder or war>', file=sys.stderr)
 
     trivy('sbom', args, '--quiet', '--scanners', 'vuln', '--format', 'json', '--output', vul, cdx)
 

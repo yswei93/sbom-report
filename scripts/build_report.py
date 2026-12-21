@@ -71,6 +71,7 @@ def load_config(path):
         P.setdefault(k, [])
     P.setdefault('vex', {})
     P.setdefault('libs', {})
+    P['server_given'] = 'server' in P
     P['server'] = dict(DEFAULT_SERVER, **P.get('server', {}))
     P['version'] = P.get('version', '')
     return P
@@ -490,9 +491,12 @@ def main():
         pdf(chrome, hf, os.path.join(a.out, pid + '-security-report.pdf'))
         untriaged = sorted({r['id'] for r in R['rows'] if r['analysis'] == NOT_ANALYSED or r['analysis'].startswith('TODO')})
         unclassified = [L['lib'] for L in R['libs'] if L['cat'] == 'todo']
-        problems += len(untriaged) + len(unclassified)
+        srv_todo = [k for k, v in R['P']['server'].items() if v.startswith('TODO')]
+        problems += len(untriaged) + len(unclassified) + len(srv_todo)
         print(f"{pid}: {R['before']['total']} -> {R['after']['total']} findings; status {dict(R['status'])}; blockers {dict(R['blockers'])}")
         if untriaged: print(f'  NOT ANALYSED (add to "vex"): {untriaged}')
+        if srv_todo: print(f'  SERVER NOT CONFIRMED (set "server" {srv_todo} in the config): {R["P"]["server"]}')
+        if not R['P']['server_given']: print(f'  No "server" in the config: the report assumes {DEFAULT_SERVER["now"]} -> {DEFAULT_SERVER["next"]}. Run detect_server.py if that is wrong.')
         if unclassified: print(f'  NOT CLASSIFIED (add to library-blockers.json or "libs"): {unclassified}')
     if a.summary:
         notes = json.load(open(a.summary_notes, encoding='utf-8')) if a.summary_notes else []

@@ -34,7 +34,7 @@ Ask, or take from the conversation:
 - **After**: the branch with the fixes.
 - **Output folder** for the report set, and a **work folder** for the scans and the config (keep the config: the next report reuses its analysis).
 
-Ask which application server it runs on, and set the config's `server` (`now` and `next`; default JBoss EAP 7.4 / 8) so the report names the right server. If the app is deployed with server-provided libraries (JBoss modules, Tomcat `lib/`, WebLogic shared libraries, `APP-INF/lib` in an ear or the domain `lib/`), the war alone is not what runs. Scan the war together with those libraries, or say in `not_covered` that they were left out.
+The report names the app's server (config `server`: `now` and `next`). Do not assume one: `scan.py` detects the server type from the artifact's deployment descriptors (`jboss-web.xml`, `weblogic.xml`, `ibm-web-bnd.xml`, `META-INF/context.xml`), and `init_config.py` fills it in. The version in production is not in the app, so confirm it with the user. If the app is deployed with server-provided libraries (JBoss modules, Tomcat `lib/`, WebLogic shared libraries, `APP-INF/lib` in an ear or the domain `lib/`), the war alone is not what runs. Scan the war together with those libraries, or say in `not_covered` that they were left out.
 
 ### 2. Get an SBOM for each state
 
@@ -59,6 +59,14 @@ python scripts/scan.py <id> before <bom.json | app.war | lib-folder> <work>/scan
 python scripts/scan.py <id> after  <bom.json | app.war | lib-folder> <work>/scans
 ```
 
+When the scan target is a `bom.json`, the SBOM carries no server files: detect the server from the project folder (or the war) instead:
+
+```
+python scripts/detect_server.py <id> <work>/scans <project-folder | app.war>
+```
+
+If detection reports nothing, or several servers, ask the user which one runs in production.
+
 Both scans use the same Trivy database (`--skip-db-update` by default), so the difference between them comes only from the code. Refresh the database first with `trivy image --download-db-only` if it is older than a few days.
 
 ### 4. Create the config and analyse what is left
@@ -67,7 +75,7 @@ Both scans use the same Trivy database (`--skip-db-update` by default), so the d
 python scripts/init_config.py <id> <work>/scans <work>/<id>.json
 ```
 
-This writes the config (format: `references/config-format.md`) with one `vex` entry per remaining CVE, all `in_triage` with a TODO. Then, for each one, find out whether the app is exposed and replace the TODO:
+This writes the config (format: `references/config-format.md`) with the detected `server` (its `now` is a TODO until the user confirms the version in production; `build_report.py` lists it until then) and one `vex` entry per remaining CVE, all `in_triage` with a TODO. Then, for each one, find out whether the app is exposed and replace the TODO:
 
 - Look up what the CVE needs to be triggered (the advisory, the fix commit).
 - Check the app: is the vulnerable class or feature used (grep the code and config), reachable from a request, enabled in the deployed configuration?
