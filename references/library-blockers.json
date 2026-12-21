@@ -2,10 +2,10 @@
  "_about": "Why a library cannot simply be upgraded. Shared by every project; add an entry whenever a new library is classified. category is one of the keys of categories.",
  "categories": {
   "java17": {
-   "label": "Needs Java 17 (JBoss EAP 8)",
+   "label": "Needs Java 17 ({server_next})",
    "css": "cat-j17",
-   "explain": "the fixed version exists only for Java 17 and Jakarta EE (javax.* renamed jakarta.*), which JBoss EAP 7.4 does not run; this needs a platform migration, not a library swap.",
-   "takes": "Migrate to Java 17, Jakarta EE and JBoss EAP 8 (Spring 6 / Spring Boot 3, Spring Security 6, Struts 7). A project per application."
+   "explain": "the fixed version exists only for Java 17 and Jakarta EE (javax.* renamed jakarta.*), which {server_now} does not run; this needs a platform migration, not a library swap.",
+   "takes": "Migrate to Java 17, Jakarta EE and {server_next} (Spring 6 / Spring Boot 3, Spring Security 6, Struts 7). A project per application."
   },
   "eol": {
    "label": "End-of-life library: needs a code rewrite (Java 8 is fine)",
@@ -36,62 +36,62 @@
   "org.springframework:spring-web": {
    "category": "java17",
    "fixed_in": "6.x / 7.x",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework:spring-webmvc": {
    "category": "java17",
    "fixed_in": "6.x / 7.x",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework:spring-core": {
    "category": "java17",
    "fixed_in": "6.2.x",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework:spring-context": {
    "category": "java17",
    "fixed_in": "6.2.x",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework:spring-expression": {
    "category": "java17",
    "fixed_in": "6.2.x (one CVE: none yet)",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework:spring-beans": {
    "category": "java17",
    "fixed_in": "6.x",
-   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so JBoss EAP 8 instead of 7.4. 5.3.x patches exist only under paid VMware Tanzu Spring support."
+   "reason": "Spring Framework 5.3 no longer gets open-source fixes. These CVEs are fixed only in Spring Framework 6.x / 7.x, which need Java 17 and Jakarta EE 9+ (javax.* renamed to jakarta.*), so {server_next} instead of {server_now}. 5.3.x patches exist only under paid VMware Tanzu Spring support."
   },
   "org.springframework.security:spring-security-web": {
    "category": "java17",
    "fixed_in": "6.5.x",
-   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE (JBoss EAP 8). 5.8.x patches exist only under paid Spring support."
+   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE ({server_next}). 5.8.x patches exist only under paid Spring support."
   },
   "org.springframework.security:spring-security-core": {
    "category": "java17",
    "fixed_in": "6.5.x",
-   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE (JBoss EAP 8). 5.8.x patches exist only under paid Spring support."
+   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE ({server_next}). 5.8.x patches exist only under paid Spring support."
   },
   "org.springframework.security:spring-security-config": {
    "category": "java17",
    "fixed_in": "6.5.x",
-   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE (JBoss EAP 8). 5.8.x patches exist only under paid Spring support."
+   "reason": "Spring Security 5.8 no longer gets open-source fixes. The fix is in Spring Security 6.x, which needs Spring 6, Java 17 and Jakarta EE ({server_next}). 5.8.x patches exist only under paid Spring support."
   },
   "org.springframework.security:spring-security-crypto": {
    "category": "paid",
    "fixed_in": "5.8.18 (paid) / 6.x",
-   "reason": "Fixed in 5.8.18, which is published only to paid Spring support customers; the open-source fix is in 6.x (Java 17, JBoss EAP 8)."
+   "reason": "Fixed in 5.8.18, which is published only to paid Spring support customers; the open-source fix is in 6.x (Java 17, {server_next})."
   },
   "org.springframework.boot:spring-boot": {
    "category": "java17",
    "fixed_in": "3.x",
-   "reason": "Spring Boot 2.7 no longer gets open-source fixes. Fixed versions are in the Spring Boot 3.x line, which needs Java 17 and Jakarta EE (JBoss EAP 8)."
+   "reason": "Spring Boot 2.7 no longer gets open-source fixes. Fixed versions are in the Spring Boot 3.x line, which needs Java 17 and Jakarta EE ({server_next})."
   },
   "org.springframework.boot:spring-boot-autoconfigure": {
    "category": "java17",
    "fixed_in": "3.x",
-   "reason": "Spring Boot 2.7 no longer gets open-source fixes. Fixed versions are in the Spring Boot 3.x line, which needs Java 17 and Jakarta EE (JBoss EAP 8)."
+   "reason": "Spring Boot 2.7 no longer gets open-source fixes. Fixed versions are in the Spring Boot 3.x line, which needs Java 17 and Jakarta EE ({server_next})."
   },
   "org.springframework.data:spring-data-commons": {
    "category": "java17",
@@ -116,7 +116,7 @@
   "org.apache.struts:struts2-core": {
    "category": "java17",
    "fixed_in": "7.x",
-   "reason": "Struts 6.x is the last line for Java 8 and javax.servlet. The fix is only in Struts 7.x, which needs Java 17 and Jakarta EE (JBoss EAP 8)."
+   "reason": "Struts 6.x is the last line for Java 8 and javax.servlet. The fix is only in Struts 7.x, which needs Java 17 and Jakarta EE ({server_next})."
   },
   "ognl:ognl": {
    "category": "java17",
@@ -126,7 +126,7 @@
   "axis:axis": {
    "category": "eol",
    "fixed_in": "none",
-   "reason": "Apache Axis 1 has had no release since 1.4 (2006) and is no longer maintained, so no fix will be released. Fix: regenerate the web service client from its WSDL with JAX-WS (built into Java EE / JBoss EAP 7.x, works on Java 8). Java 8 is not the blocker."
+   "reason": "Apache Axis 1 has had no release since 1.4 (2006) and is no longer maintained, so no fix will be released. Fix: regenerate the web service client from its WSDL with JAX-WS (built into Java EE / {server_now}, works on Java 8). Java 8 is not the blocker."
   },
   "org.apache.ws.security:wss4j": {
    "category": "eol",

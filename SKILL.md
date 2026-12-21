@@ -34,7 +34,7 @@ Ask, or take from the conversation:
 - **After**: the branch with the fixes.
 - **Output folder** for the report set, and a **work folder** for the scans and the config (keep the config: the next report reuses its analysis).
 
-If the app is deployed with server-provided libraries (JBoss modules, Tomcat `lib/`), the war alone is not what runs. Scan the war together with those libraries, or say in `not_covered` that they were left out.
+Ask which application server it runs on, and set the config's `server` (`now` and `next`; default JBoss EAP 7.4 / 8) so the report names the right server. If the app is deployed with server-provided libraries (JBoss modules, Tomcat `lib/`, WebLogic shared libraries, `APP-INF/lib` in an ear or the domain `lib/`), the war alone is not what runs. Scan the war together with those libraries, or say in `not_covered` that they were left out.
 
 ### 2. Get an SBOM for each state
 
@@ -75,7 +75,7 @@ This writes the config (format: `references/config-format.md`) with one `vex` en
 
 Never mark a finding `not_affected` without having checked it: a wrong "not affected" is worse than an honest "under investigation".
 
-For every library still listed, the report needs a reason it was not upgraded. `references/library-blockers.json` holds the reasons already worked out (Spring 5.3, Spring Security 5.8, Struts 6, Axis 1, Tiles and more). For a new library, add it there when the reason holds for any project (for example "fix only in a Java 17 line"), or to the config's `libs` when it is specific to this app. The categories are: `java17` (fix only in a line that needs a newer Java / Jakarta EE), `eol` (library abandoned, code must be replaced), `nofix` (no fixed version anywhere; set automatically when Trivy shows none), `paid` (fix only with commercial support).
+For every library still listed, the report needs a reason it was not upgraded. `references/library-blockers.json` holds the reasons already worked out (Spring 5.3, Spring Security 5.8, Struts 6, Axis 1, Tiles and more). For a new library, add it there when the reason holds for any project (name servers with `{server_now}` / `{server_next}`, never a fixed server name) (for example "fix only in a Java 17 line"), or to the config's `libs` when it is specific to this app. The categories are: `java17` (fix only in a line that needs a newer Java / Jakarta EE), `eol` (library abandoned, code must be replaced), `nofix` (no fixed version anywhere; set automatically when Trivy shows none), `paid` (fix only with commercial support).
 
 Fill in the rest of the config from the work done: `steps` (commits and what each changed, with the finding count after it if scanned), `testing`, `not_covered`, `follow_ups`, `secrets`.
 

@@ -5,6 +5,7 @@
   "repo": "example-org/orders-service",
   "artifact": "orders.war and the server modules it loads",
   "platform": "Java 8, JBoss EAP 7.4, Spring 5 / Struts 6",
+  "server": {"now": "JBoss EAP 7.4", "next": "JBoss EAP 8"},
   "version": "2.4.0",
   "before_label": "Production today",
   "before_src": "Release tag v2.3.1 as deployed",

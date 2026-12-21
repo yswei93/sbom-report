@@ -29,6 +29,16 @@ STATUS = collections.OrderedDict([
     ('not_affected', ('Not affected', 'The vulnerable feature is not used by the app', 'not_affected')),
 ])
 NOT_ANALYSED = 'Not analysed yet.'
+DEFAULT_SERVER = {'now': 'JBoss EAP 7.4', 'next': 'JBoss EAP 8'}
+
+
+def fill(text, srv):
+    """Put the app's server names into blocker text: {server_now} and {server_next}."""
+    return text.replace('{server_now}', srv['now']).replace('{server_next}', srv['next'])
+
+
+def fill_cats(cats, srv):
+    return {k: {f: fill(v, srv) if isinstance(v, str) else v for f, v in c.items()} for k, c in cats.items()}
 
 
 # ------------------------------------------------------------------ inputs
@@ -61,6 +71,7 @@ def load_config(path):
         P.setdefault(k, [])
     P.setdefault('vex', {})
     P.setdefault('libs', {})
+    P['server'] = dict(DEFAULT_SERVER, **P.get('server', {}))
     P['version'] = P.get('version', '')
     return P
 
@@ -108,7 +119,7 @@ def analyse(P, B):
             cat, fixin, reason = 'todo', '', 'Not classified.'
         if not fv and cat != 'eol':
             return 'nofix', fixin or 'none', 'The vendor has not released a fixed version of this library for this CVE (in any version line).'
-        return cat, fixin, reason
+        return cat, fixin, fill(reason, P['server'])
 
     rows = []
     for x in Va:
@@ -152,7 +163,7 @@ def analyse(P, B):
     fixed_rows = sorted(({'id': x['VulnerabilityID'], 'sev': x['Severity'], 'lib': x['PkgName'], 'ver': x['InstalledVersion'],
                           'to': next((c['to'] for c in changes if c['lib'] == x['PkgName']), ''), 'score': cvss(x)[0]} for x in fixed),
                         key=lambda r: (so[r['sev']], r['lib'], r['id']))
-    return {'P': P, 'before': {'counts': counts(Vb), 'total': len(Vb), 'libs': len({x['PkgName'] for x in Vb}), 'comps': len(compb)},
+    return {'P': P, 'cats': fill_cats(B['categories'], P['server']), 'before': {'counts': counts(Vb), 'total': len(Vb), 'libs': len({x['PkgName'] for x in Vb}), 'comps': len(compb)},
             'after': {'counts': counts(Va), 'total': len(Va), 'libs': len({x['PkgName'] for x in Va}), 'comps': len(compa)},
             'rows': rows, 'libs': list(libs.values()), 'changes': changes, 'fixed': fixed_rows,
             'status': collections.Counter(r['status'] for r in rows), 'blockers': collections.Counter(r['blocker'] for r in rows),
@@ -176,7 +187,7 @@ def cdx_files(R, outdir, ctx):
     md['component'] = comp
     md['properties'] = [{'name': 'sbom-report:platform', 'value': P.get('platform', '')}, {'name': 'sbom-report:built-from', 'value': P.get('after_src', '')},
                         {'name': 'sbom-report:baseline', 'value': P.get('before_src', '')}, {'name': 'sbom-report:vulnerability-db', 'value': ctx['db']}]
-    cats = ctx['B']['categories']
+    cats = R['cats']
     vulns = []
     for r in R['rows']:
         a = {'state': STATUS[r['status']][2], 'detail': r['analysis'] + ' | Why the library is not upgraded: ' + cats[r['blocker']]['label'] + '. ' + r['blocker_reason']}
@@ -252,8 +263,8 @@ def pct(b, a): return f'{round(100 * (b - a) / b)}%' if b else '-'
 def rem(b, a): d = b - a; return str(d) if d >= 0 else f'+{-d} new'
 
 
-def catbadge(ctx, k):
-    c = ctx['B']['categories'][k]
+def catbadge(cats, k):
+    c = cats[k]
     return f'<span class="cat {c["css"]}">{e(c["label"])}</span>'
 
 
@@ -317,7 +328,7 @@ def project_html(R, ctx):
     o.append('<table><tr><th>Severity</th><th class="num">' + e(P['before_label']) + '</th><th class="num">' + e(P['after_label']) + '</th><th class="num">Removed</th></tr>' +
              ''.join(f'<tr><td>{sevbadge(k)}</td><td class="num">{b["counts"][k]}</td><td class="num">{a["counts"][k]}</td><td class="num">{rem(b["counts"][k], a["counts"][k])}</td></tr>' for k in SEV) +
              f'<tr><td><b>Total</b></td><td class="num"><b>{b["total"]}</b></td><td class="num"><b>{a["total"]}</b></td><td class="num"><b>{rem(b["total"], a["total"])}</b></td></tr></table></td></tr></table>')
-    cats = ctx['B']['categories']
+    cats = R['cats']
     if a['total']:
         o.append('<h3>What the remaining findings mean for the app</h3>' + statusbar(st, a['total'], 520))
         o.append('<p>Each remaining finding was checked against the application\'s code, configuration and the running app. '
@@ -341,14 +352,14 @@ def project_html(R, ctx):
         o.append('<table><tr><th>Library (version in use)</th><th class="c">C</th><th class="c">H</th><th class="c">M</th><th class="c">L</th><th>Fixed in</th><th>Why not upgraded</th></tr>')
         for L in R['libs']:
             o.append(f'<tr><td><b>{e(L["lib"])}</b><br>{e(L["ver"])}</td>' + ''.join(f'<td class="c">{L["c"][k] or ""}</td>' for k in SEV) +
-                     f'<td>{e(L["fixin"])}</td><td>{catbadge(ctx, L["cat"])}<br>{e(L["reason"])}</td></tr>')
+                     f'<td>{e(L["fixin"])}</td><td>{catbadge(cats, L["cat"])}<br>{e(L["reason"])}</td></tr>')
         o.append('</table>')
         used = [k for k in cats if k in R['blockers']]
-        o.append('<div class="note"><b>Reason categories.</b> ' + ' '.join(f'{catbadge(ctx, k)} {e(cats[k]["explain"])}' for k in used) + '</div>')
+        o.append('<div class="note"><b>Reason categories.</b> ' + ' '.join(f'{catbadge(cats, k)} {e(cats[k]["explain"])}' for k in used) + '</div>')
         o.append('<h3 class="pb">Every remaining finding</h3><table><tr><th style="width:13%">CVE</th><th style="width:8%">Severity</th><th class="num" style="width:5%">CVSS</th><th style="width:16%">Library</th><th style="width:11%">Status</th><th>Analysis (why it does / does not affect the app)</th></tr>')
         for r in R['rows']:
             o.append(f'<tr><td class="id">{e(r["id"])}<br><span class="small">fixed in: {e(r["fixed_in"])}</span></td><td>{sevbadge(r["sev"])}</td><td class="num">{r["score"] or "-"}</td>'
-                     f'<td>{e(r["lib"].split(":")[-1])} {e(r["ver"])}<br>{catbadge(ctx, r["blocker"])}</td><td>{stbadge(r["status"])}</td><td>{e(r["analysis"])}<br><span class="small">{e(r["title"])}</span></td></tr>')
+                     f'<td>{e(r["lib"].split(":")[-1])} {e(r["ver"])}<br>{catbadge(cats, r["blocker"])}</td><td>{stbadge(r["status"])}</td><td>{e(r["analysis"])}<br><span class="small">{e(r["title"])}</span></td></tr>')
         o.append('</table>')
     n = 4 if a['total'] else 3
     o.append(f'<h2>{n}. Secrets found in code or packages (values not shown)</h2>')
@@ -387,6 +398,8 @@ def summary_html(RS, ctx, name, notes):
     groups = sorted({R['P']['group'] for R in RS if R['P']['group']})
     live = stall.get('affected', 0) + stall.get('in_triage', 0)
     clean = [R['P']['title'] for R in RS if not R['after']['total']]
+    srv = {f: ' / '.join(dict.fromkeys(R['P']['server'][f] for R in RS)) for f in ('now', 'next')}
+    cats = fill_cats(ctx['B']['categories'], srv)
     o = [f'<html><head><meta charset="utf-8"><title>{e(title)} summary</title><style>{CSS % (e(title) + " summary, " + D)}</style></head><body>']
     o.append(f'<h1>{e(title)}: summary</h1><div class="sub">{len(RS)} applications' + (', ' + e(', '.join(groups)) if groups else '') + f' &middot; {D} &middot; {ctx["trivy"]}, database {ctx["db"]}</div>')
     o.append('<div class="tiles">' + f'<div class="tile"><div class="k">Findings, all apps</div><div class="v">{TB} &rarr; {TA}</div><div class="d">{pct(TB, TA)} fewer</div></div>'
@@ -399,7 +412,7 @@ def summary_html(RS, ctx, name, notes):
         P = R['P']; a = R['after']; b = R['before']; lv = R['status'].get('affected', 0) + R['status'].get('in_triage', 0)
         blk = R['blockers'].most_common(1)[0][0] if R['blockers'] else None
         o.append(f'<tr><td><b>{e(P["title"])}</b><br><span class="small">{e(P["group"])}</span></td><td class="small">{e(P["before_label"])}</td><td class="num">{b["total"]}</td><td class="num">{a["total"]}</td><td class="num">{pct(b["total"], a["total"])}</td>'
-                 f'<td class="num">{a["counts"]["CRITICAL"] + a["counts"]["HIGH"]}</td><td class="num">{"<b style=color:#b42318>%d</b>" % lv if lv else 0}</td><td>{catbadge(ctx, blk) if blk else "-"}</td></tr>')
+                 f'<td class="num">{a["counts"]["CRITICAL"] + a["counts"]["HIGH"]}</td><td class="num">{"<b style=color:#b42318>%d</b>" % lv if lv else 0}</td><td>{catbadge(cats, blk) if blk else "-"}</td></tr>')
     o.append(f'<tr><td><b>Total</b></td><td></td><td class="num"><b>{TB}</b></td><td class="num"><b>{TA}</b></td><td class="num"><b>{pct(TB, TA)}</b></td><td class="num"><b>{ta["CRITICAL"] + ta["HIGH"]}</b></td><td class="num"><b>{live}</b></td><td></td></tr></table>')
     aff = [(R['P']['title'], r) for R in RS for r in R['rows'] if r['status'] in ('affected', 'in_triage')]
     o.append('<h2>Findings that still affect an application</h2>')
@@ -409,11 +422,10 @@ def summary_html(RS, ctx, name, notes):
     else:
         o.append('<p>None.</p>')
     if blall:
-        cats = ctx['B']['categories']
         o.append('<h2>Why the remaining findings cannot be fixed by upgrading</h2><table><tr><th>Reason</th><th class="num">Findings</th><th>Where</th><th>What it takes</th></tr>')
         for k, n in blall.most_common():
             where = sorted({R['P']['title'] for R in RS for r in R['rows'] if r['blocker'] == k})
-            o.append(f'<tr><td>{catbadge(ctx, k)}</td><td class="num">{n}</td><td>{e(", ".join(where))}</td><td>{e(cats[k]["takes"])}</td></tr>')
+            o.append(f'<tr><td>{catbadge(cats, k)}</td><td class="num">{n}</td><td>{e(", ".join(where))}</td><td>{e(cats[k]["takes"])}</td></tr>')
         o.append('</table>')
     for nt in notes:
         o.append(f'<h2>{e(nt["title"])}</h2><div class="note">{e(nt["text"])}</div>')

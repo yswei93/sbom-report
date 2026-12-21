@@ -4,6 +4,15 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-21
+
+### Changed
+- The application server is no longer fixed to JBoss. A new config field `server`
+  (`now` / `next`, default JBoss EAP 7.4 / JBoss EAP 8) fills `{server_now}` and `{server_next}`
+  in the why-not-upgraded texts of `library-blockers.json`, so WebLogic, Tomcat and other apps
+  get their own server named in the PDF and the VEX.
+- Server-provided library hints now mention WebLogic shared libraries.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

@@ -22,6 +22,7 @@ One JSON file per application. `scripts/init_config.py` creates it; you fill in 
 | `repo` | no | string | `owner/name` (shown as a GitHub link in the SBOM) or a full URL |
 | `artifact` | no | string | What was scanned: the war/jar and any server modules it loads |
 | `platform` | no | string | e.g. `"Java 8, JBoss EAP 7.4, Spring 5"` |
+| `server` | no | object | `{"now": "<server today>", "next": "<server with Java 17 / Jakarta EE 9+>"}`, used in the why-not-upgraded text. Default `JBoss EAP 7.4` / `JBoss EAP 8`. WebLogic e.g. `WebLogic 12.2.1.4` / `WebLogic 15.1.1` (14.1.2 runs Java 17 but is still javax, so it does not clear the Jakarta blockers). Tomcat e.g. `Tomcat 9` / `Tomcat 10.1`. |
 | `version` | no | string | Version of the fixed state, written into the SBOM |
 | `before_label` / `after_label` | no | string | Column headings; default `Before` / `After fixes` |
 | `before_src` / `after_src` | no | string | Exactly what each state is: branch, commit, tag or deployed artifact |
@@ -57,14 +58,17 @@ Each library with findings left gets one, from the config's `libs` or the shared
 
 | Key | Label | Meaning |
 |---|---|---|
-| `java17` | Needs Java 17 (JBoss EAP 8) | The fix exists only in a line that needs a newer Java / Jakarta EE |
+| `java17` | Needs Java 17 (`{server_next}`) | The fix exists only in a line that needs a newer Java / Jakarta EE |
 | `eol` | End-of-life library | The library is abandoned; the code using it must be replaced |
 | `nofix` | No fix released by the vendor | No fixed version in any line. Set automatically when Trivy lists no fixed version |
 | `paid` | Fix only with paid vendor support | A fix for the current line exists only under commercial support |
 | `todo` | Not classified yet | No reason recorded; `build_report.py` flags it |
 
-Labels and explanations are in `library-blockers.json` under `categories`; edit them there if your
-target platform differs (e.g. Tomcat instead of JBoss).
+Labels and explanations are in `library-blockers.json` under `categories`. Category texts and
+library reasons may use `{server_now}` and `{server_next}`; each app's `server` config fills them
+in, so the same shared file works for JBoss, WebLogic, Tomcat and others. Write new entries with
+the placeholders rather than a server name. In the summary across apps, different servers are
+joined with ` / `.
 
 ## library-blockers.json
 

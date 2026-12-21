@@ -58,7 +58,7 @@ def main():
             with zipfile.ZipFile(target) as z:
                 if not any(n.startswith('WEB-INF/lib/') and n.endswith('.jar') for n in z.namelist()):
                     print(f'WARNING: {target} has no jars in WEB-INF/lib (a thin war). Its libraries come from the server\n'
-                          '         (JBoss modules, Tomcat lib/): scan those folders too, or the report will miss them.', file=sys.stderr)
+                          '         (JBoss modules, Tomcat lib/, WebLogic shared libraries): scan those folders too, or the report will miss them.', file=sys.stderr)
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copy(target, tmp)
             trivy('rootfs', args, '--quiet', '--format', 'cyclonedx', '--output', cdx, tmp)
