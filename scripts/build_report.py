@@ -15,7 +15,7 @@ Usage:
                   [--org "Acme"] [--date YYYY-MM-DD] [--summary NAME] [--summary-notes notes.json]
                   [--blockers extra-blockers.json] [--html-dir DIR]
 """
-import argparse, collections, datetime, html, json, os, re, shutil, subprocess, sys, uuid
+import argparse, collections, datetime, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BLOCKERS = os.path.join(HERE, '..', 'references', 'library-blockers.json')
@@ -43,14 +43,14 @@ def trivy_info():
 def load_blockers(paths):
     data = {'categories': {}, 'libraries': {}, 'replaced': {}}
     for p in paths:
-        d = json.load(open(p))
+        d = json.load(open(p, encoding='utf-8'))
         for k in data:
             data[k].update(d.get(k, {}))
     return data
 
 
 def load_config(path):
-    P = json.load(open(path))
+    P = json.load(open(path, encoding='utf-8'))
     base = os.path.dirname(os.path.abspath(path))
     for k in ('before_sbom', 'before_vulns', 'after_sbom', 'after_vulns'):
         P['scans'][k] = os.path.join(base, P['scans'][k])
@@ -66,8 +66,8 @@ def load_config(path):
 
 
 def load_scan(sbom, vulns):
-    v = json.load(open(vulns))
-    c = json.load(open(sbom))
+    v = json.load(open(vulns, encoding='utf-8'))
+    c = json.load(open(sbom, encoding='utf-8'))
     V = [x for r in v.get('Results', []) for x in (r.get('Vulnerabilities') or [])]
     comps = [x for x in c.get('components', []) if x.get('type') == 'library']
     return V, c, comps
@@ -195,10 +195,10 @@ def cdx_files(R, outdir, ctx):
             v['affects'] = [{'ref': r['bomref']}]
         vulns.append(v)
     bom['vulnerabilities'] = vulns
-    json.dump(bom, open(f'{outdir}/{pid}-sbom.cdx.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump(bom, open(os.path.join(outdir, f'{pid}-sbom.cdx.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     bb = json.loads(json.dumps(R['cdx_before']))
     bb.setdefault('metadata', {})['component'] = dict(comp, version='baseline', description=P.get('before_src', ''))
-    json.dump(bb, open(f'{outdir}/{pid}-baseline-sbom.cdx.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump(bb, open(os.path.join(outdir, f'{pid}-baseline-sbom.cdx.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
 # ------------------------------------------------------------------ HTML
@@ -428,16 +428,23 @@ def theads(h):
 
 
 def find_chrome():
-    for c in [os.environ.get('CHROME'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    win = []
+    for base in (os.environ.get('PROGRAMFILES'), os.environ.get('PROGRAMFILES(X86)'), os.environ.get('LOCALAPPDATA')):
+        if base:
+            win += [os.path.join(base, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+                    os.path.join(base, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+                    os.path.join(base, 'Chromium', 'Application', 'chrome.exe')]
+    for c in [os.environ.get('CHROME'), *win,
+              '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
               '/Applications/Chromium.app/Contents/MacOS/Chromium', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-              shutil.which('google-chrome'), shutil.which('chromium'), shutil.which('chromium-browser'), shutil.which('msedge')]:
+              *(shutil.which(n) for n in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'msedge', 'chrome'))]:
         if c and os.path.exists(c):
             return c
-    sys.exit('No Chrome/Chromium/Edge found for PDF output; set CHROME=/path/to/browser')
+    sys.exit('No Chrome, Chromium or Edge found for PDF output; set the CHROME environment variable to the browser executable')
 
 
 def pdf(chrome, htmlfile, pdffile):
-    subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--no-sandbox', f'--print-to-pdf={pdffile}', 'file://' + htmlfile],
+    subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--no-sandbox', f'--print-to-pdf={pdffile}', pathlib.Path(htmlfile).resolve().as_uri()],
                    check=True, capture_output=True)
 
 
@@ -458,7 +465,7 @@ def main():
     ctx = {'B': B, 'trivy': trivy, 'trivy_ver': ver, 'db': db, 'date': a.date, 'org': a.org}
     chrome = find_chrome()
     os.makedirs(a.out, exist_ok=True)
-    hd = a.html_dir or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'sbom-report-html')
+    hd = a.html_dir or os.path.join(tempfile.gettempdir(), 'sbom-report-html')
     os.makedirs(hd, exist_ok=True)
 
     RS = [analyse(load_config(c), B) for c in a.config]
@@ -467,7 +474,7 @@ def main():
         pid = R['P']['id']
         cdx_files(R, a.out, ctx)
         hf = os.path.join(hd, pid + '.html')
-        open(hf, 'w').write(theads(project_html(R, ctx)))
+        open(hf, 'w', encoding='utf-8').write(theads(project_html(R, ctx)))
         pdf(chrome, hf, os.path.join(a.out, pid + '-security-report.pdf'))
         untriaged = sorted({r['id'] for r in R['rows'] if r['analysis'] == NOT_ANALYSED or r['analysis'].startswith('TODO')})
         unclassified = [L['lib'] for L in R['libs'] if L['cat'] == 'todo']
@@ -476,9 +483,9 @@ def main():
         if untriaged: print(f'  NOT ANALYSED (add to "vex"): {untriaged}')
         if unclassified: print(f'  NOT CLASSIFIED (add to library-blockers.json or "libs"): {unclassified}')
     if a.summary:
-        notes = json.load(open(a.summary_notes)) if a.summary_notes else []
+        notes = json.load(open(a.summary_notes, encoding='utf-8')) if a.summary_notes else []
         hf = os.path.join(hd, 'summary.html')
-        open(hf, 'w').write(theads(summary_html(RS, ctx, a.summary, notes)))
+        open(hf, 'w', encoding='utf-8').write(theads(summary_html(RS, ctx, a.summary, notes)))
         pdf(chrome, hf, os.path.join(a.out, a.summary + '.pdf'))
         print('summary:', os.path.join(a.out, a.summary + '.pdf'))
     print('written to', a.out)

@@ -22,7 +22,7 @@ def main():
     cfgdir = os.path.dirname(os.path.abspath(cfg))
     rel = lambda f: os.path.relpath(os.path.join(scans, f), cfgdir)
     if os.path.exists(cfg):
-        P = json.load(open(cfg))
+        P = json.load(open(cfg, encoding='utf-8'))
     else:
         P = {'id': pid, 'title': pid, 'group': '', 'repo': '', 'artifact': '', 'platform': '', 'version': '',
              'before_label': 'Before', 'before_src': 'TODO: branch/commit or deployed artifact scanned as the starting point',
@@ -30,7 +30,7 @@ def main():
              'git_state': '', 'steps': [], 'testing': [], 'not_covered': [], 'follow_ups': [], 'secrets': [], 'libs': {}, 'vex': {}}
     P['scans'] = {'before_sbom': rel(f'{pid}-before.cdx.json'), 'before_vulns': rel(f'{pid}-before.json'),
                   'after_sbom': rel(f'{pid}-after.cdx.json'), 'after_vulns': rel(f'{pid}-after.json')}
-    v = json.load(open(os.path.join(scans, f'{pid}-after.json')))
+    v = json.load(open(os.path.join(scans, f'{pid}-after.json'), encoding='utf-8'))
     V = [x for r in v.get('Results', []) for x in (r.get('Vulnerabilities') or [])]
     vex = P.setdefault('vex', {})
     added = 0
@@ -38,9 +38,9 @@ def main():
         if x['VulnerabilityID'] not in vex:
             vex[x['VulnerabilityID']] = ['in_triage', f"TODO: does {x['PkgName'].split(':')[-1]} {x['InstalledVersion']} expose this in the app? ({x.get('Title', '')[:80]})"]
             added += 1
-    known = json.load(open(os.path.join(HERE, '..', 'references', 'library-blockers.json')))['libraries']
+    known = json.load(open(os.path.join(HERE, '..', 'references', 'library-blockers.json'), encoding='utf-8'))['libraries']
     unknown = sorted({x['PkgName'] for x in V} - set(known) - set(P.get('libs', {})))
-    json.dump(P, open(cfg, 'w'), indent=2, ensure_ascii=False)
+    json.dump(P, open(cfg, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
     todo = sum(1 for s in vex.values() if s[1].startswith('TODO'))
     print(f'{cfg}: {len(V)} findings left, {added} new vex entries, {todo} still TODO')
     if unknown:

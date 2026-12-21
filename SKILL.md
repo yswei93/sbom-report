@@ -19,9 +19,11 @@ The value of the report is the analysis, not the scan: anyone can run Trivy. Wha
 
 ## Requirements
 
-`trivy`, `python3` (standard library only), and Chrome, Chromium or Edge for the PDFs (set `CHROME=/path` if it is not in a standard place). For Maven builds, `mvn` and the JDK the project builds with.
+`trivy`, Python 3.8+ (standard library only), and Chrome, Chromium or Edge for the PDFs (set the `CHROME` environment variable to the browser executable if it is not in a standard place). For Maven builds, `mvn` and the JDK the project builds with. Works the same on Windows, macOS and Linux.
 
-Paths below are relative to this skill's folder; call the scripts by their absolute path.
+All scripts are Python. Call them by their absolute path in this skill's folder, with the Python launcher of the platform: `python3` on macOS/Linux, `python` or `py` on Windows. The commands below write `python`; use whichever runs Python 3 on the machine.
+
+If the scripts cannot be run at all (no Python, no shell access, a tool that only reads instructions), follow "Without the scripts" at the end instead of stopping.
 
 ## Workflow
 
@@ -52,17 +54,17 @@ Preferred: let the build write it. If the pom has no CycloneDX plugin, add it (i
 
 ### 3. Scan both states
 
-```bash
-scripts/scan.sh <id> before <bom.json | app.war | lib-folder> <work>/scans
-scripts/scan.sh <id> after  <bom.json | app.war | lib-folder> <work>/scans
+```
+python scripts/scan.py <id> before <bom.json | app.war | lib-folder> <work>/scans
+python scripts/scan.py <id> after  <bom.json | app.war | lib-folder> <work>/scans
 ```
 
 Both scans use the same Trivy database (`--skip-db-update` by default), so the difference between them comes only from the code. Refresh the database first with `trivy image --download-db-only` if it is older than a few days.
 
 ### 4. Create the config and analyse what is left
 
-```bash
-scripts/init_config.py <id> <work>/scans <work>/<id>.json
+```
+python scripts/init_config.py <id> <work>/scans <work>/<id>.json
 ```
 
 This writes the config (format: `references/config-format.md`) with one `vex` entry per remaining CVE, all `in_triage` with a TODO. Then, for each one, find out whether the app is exposed and replace the TODO:
@@ -83,9 +85,8 @@ The report has a secrets section. List hard-coded credentials found in the code 
 
 ### 6. Build the report
 
-```bash
-python3 scripts/build_report.py --config <work>/<id>.json [--config <work>/<id2>.json ...] \
-  --out <output folder> [--org "Company"] [--summary Company-security-summary]
+```
+python scripts/build_report.py --config <work>/<id>.json [--config <work>/<id2>.json ...] --out <output folder> [--org "Company"] [--summary Company-security-summary]
 ```
 
 It prints, per app, the counts and anything still `NOT ANALYSED` or `NOT CLASSIFIED`. Fix those and rerun until it prints none: a report with TODOs is a draft. Then open the PDF and read it as the reader would (check the summary numbers against the scan and that no reason reads as a placeholder) before telling the user it is done.
@@ -97,3 +98,15 @@ Give the user the folder and file names, the before and after counts by severity
 ## Updating a report later
 
 Rescan the after state (step 3), rerun `init_config.py` (it keeps existing analysis and adds only new CVEs), analyse the new entries, add the new `steps`, and rebuild.
+
+## Without the scripts
+
+When the scripts cannot run, produce the same report set by hand so the output still matches every other report:
+
+1. Get a CycloneDX JSON SBOM of each state (the Maven plugin above, or `trivy rootfs --format cyclonedx` / `trivy sbom` directly) and the vulnerability list for each.
+2. Compare them: findings removed (in before, not after) and findings left (in after), counted by severity.
+3. For each finding left, do the analysis of step 4 and take the why-not-upgraded reason from `references/library-blockers.json`.
+4. Write `<id>-security-report` (PDF, or Markdown if no PDF tool is available) with these sections, in this order: summary (before and after counts by severity, how many still affect the app); what was fixed (changes in order, library changes); what is left and why (per library, then every finding with its status and reason); secrets (kind, location, length only); testing done; not covered; next steps; appendix of removed CVEs and the method.
+5. Copy the after SBOM to `<id>-sbom.cdx.json` and add a `vulnerabilities` entry per finding left, with `analysis.state` / `justification` / `detail` as in the VEX table of `references/config-format.md`; copy the before SBOM to `<id>-baseline-sbom.cdx.json`.
+
+Say in the reply that the report was made without the scripts, so the reader knows its layout may differ slightly.

@@ -4,6 +4,20 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-21
+
+### Changed
+- `scan.sh` replaced by `scan.py`: every script is now Python, so the skill runs on Windows,
+  macOS and Linux without bash.
+- `build_report.py` finds Chrome and Edge in the standard Windows install folders, builds the
+  file URL for the PDF step the cross-platform way, and uses the system temp folder.
+- All files are read and written as UTF-8 on every platform.
+
+### Added
+- SKILL.md: "Without the scripts" fallback for tools that cannot run them, producing the same
+  report sections by hand.
+- README: Windows install and usage, folders for other AI tools (Codex, Gemini CLI).
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

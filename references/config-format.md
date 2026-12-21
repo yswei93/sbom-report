@@ -17,7 +17,7 @@ One JSON file per application. `scripts/init_config.py` creates it; you fill in 
 |---|---|---|---|
 | `id` | yes | string | File name prefix: `<id>-security-report.pdf`. Lowercase, no spaces. |
 | `title` | yes | string | Report title, e.g. `"orders-service (orders.war)"` |
-| `scans` | yes | object | `before_sbom`, `before_vulns`, `after_sbom`, `after_vulns`: the files `scan.sh` wrote |
+| `scans` | yes | object | `before_sbom`, `before_vulns`, `after_sbom`, `after_vulns`: the files `scan.py` wrote |
 | `group` | no | string | Sub-title and summary grouping, e.g. a country or business unit |
 | `repo` | no | string | `owner/name` (shown as a GitHub link in the SBOM) or a full URL |
 | `artifact` | no | string | What was scanned: the war/jar and any server modules it loads |

@@ -45,47 +45,78 @@ Each remaining finding is given:
 | Tool | Version | Used for |
 |---|---|---|
 | [Trivy](https://trivy.dev) | 0.50+ | Inventory and vulnerability matching |
-| Python | 3.8+ | Report builder (standard library only) |
-| Chrome, Chromium or Edge | any recent | HTML to PDF (headless). Set `CHROME=/path/to/browser` if not found |
+| Python | 3.8+ | All scripts (standard library only) |
+| Chrome, Chromium or Edge | any recent | HTML to PDF (headless). Found automatically in the standard install folders; otherwise set the `CHROME` environment variable to the executable |
 | Maven + the project's JDK | | Only to build the SBOM from the pom |
 
-macOS: `brew install trivy`.
+Works on **Windows, macOS and Linux**; no bash needed.
+
+| OS | Install Trivy | Python command |
+|---|---|---|
+| macOS | `brew install trivy` | `python3` |
+| Windows | `winget install AquaSecurity.Trivy` or `scoop install trivy` | `python` or `py` |
+| Linux | [trivy.dev install guide](https://trivy.dev) | `python3` |
 
 ## Install
 
-The skill is a folder; Claude Code loads skills from `~/.claude/skills/` (all your projects) or
-`<project>/.claude/skills/` (one project, shared with everyone who clones it).
+The skill is a folder. Clone it where your AI tool looks for skills:
+
+| Tool | Folder (all projects) |
+|---|---|
+| Claude Code | `~/.claude/skills/` (or `<project>/.claude/skills/` for one project) |
+| Codex CLI, and other tools that follow the shared convention | `~/.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+
+`~` is your home folder: `C:\Users\<name>` on Windows.
+
+macOS / Linux:
 
 ```bash
-git clone https://github.com/<you>/sbom-report.git ~/.claude/skills/sbom-report
+git clone https://github.com/yswei93/sbom-report.git ~/.claude/skills/sbom-report
 ```
 
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/yswei93/sbom-report.git "$HOME\.claude\skills\sbom-report"
+```
+
+To use one copy from several tools, clone it once and link it into the other folders
+(`ln -s` on macOS/Linux; `New-Item -ItemType Junction` in PowerShell on Windows).
+
 To keep it per project instead, add it as a git submodule under `.claude/skills/sbom-report`.
-Start a new Claude Code session afterwards; `/skills` lists it.
+Start a new session of your AI tool afterwards. In Claude Code, `/skills` lists it.
 
 Update with `git -C ~/.claude/skills/sbom-report pull`.
 
-## Usage with Claude Code
+## Usage with an AI coding tool
 
 Ask in plain words, in the project you want the report for:
 
 > Create the SBOM report for this project: before is the master branch, after is cve-fixes.
 > Put the files in ~/reports.
 
-or call it by name: `/sbom-report`. Claude follows [SKILL.md](SKILL.md): builds or scans both
+or call it by name (`/sbom-report` in Claude Code). The tool follows [SKILL.md](SKILL.md): builds or scans both
 states, writes the project config, analyses each remaining CVE against the code, fills in the
 reasons, builds the PDFs, and checks them before reporting back.
 
 For several applications at once, name them all and ask for a summary.
 
-## Usage without Claude
+SKILL.md follows the open Agent Skills format, so other tools that read `SKILL.md` can use it too;
+it has been tested in Claude Code. Where the scripts cannot run, SKILL.md tells the tool how to
+produce the same report sections by hand.
+
+## Usage without an AI tool
+
+The same commands work on every OS; use `python3` on macOS/Linux and `python` on Windows, and
+write `S` as `$HOME\.claude\skills\sbom-report\scripts` in PowerShell (`$S\scan.py`).
 
 ```bash
 S=~/.claude/skills/sbom-report/scripts
 
 # 1. Scan both states (an SBOM from the build, a war/jar, or a folder of jars)
-$S/scan.sh orders-service before old/orders.war        work/scans
-$S/scan.sh orders-service after  target/bom.json        work/scans
+python3 $S/scan.py orders-service before old/orders.war    work/scans
+python3 $S/scan.py orders-service after  target/bom.json   work/scans
 
 # 2. Create the config: one entry per remaining CVE, marked TODO
 python3 $S/init_config.py orders-service work/scans work/orders-service.json
@@ -100,8 +131,7 @@ python3 $S/build_report.py --config work/orders-service.json --out reports --org
 Several apps and a summary:
 
 ```bash
-python3 $S/build_report.py --config work/app-a.json --config work/app-b.json \
-  --out reports --org "Example Corp" --summary Example-security-summary
+python3 $S/build_report.py --config work/app-a.json --config work/app-b.json --out reports --org "Example Corp" --summary Example-security-summary
 ```
 
 `build_report.py` lists any finding still not analysed and any library without a reason; the
@@ -126,7 +156,7 @@ sbom-report/
 ├── README.md                        this file
 ├── CHANGELOG.md
 ├── scripts/
-│   ├── scan.sh                      Trivy scan of one state -> SBOM + vulnerability JSON
+│   ├── scan.py                      Trivy scan of one state -> SBOM + vulnerability JSON
 │   ├── init_config.py               config skeleton from the scans; safe to rerun
 │   └── build_report.py              PDFs and CycloneDX files
 ├── references/
@@ -158,7 +188,7 @@ sbom-report/
 
 ## Contributing
 
-Issues and pull requests welcome. Keep the scripts on the Python standard library, and record
+Issues and pull requests welcome. Keep the scripts on the Python standard library and working on Windows, macOS and Linux, and record
 changes in [CHANGELOG.md](CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/).
 
 ## License
