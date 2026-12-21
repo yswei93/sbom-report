@@ -1,0 +1,46 @@
+{
+  "id": "orders-service",
+  "title": "orders-service (orders.war)",
+  "group": "Retail",
+  "repo": "example-org/orders-service",
+  "artifact": "orders.war and the server modules it loads",
+  "platform": "Java 8, JBoss EAP 7.4, Spring 5 / Struts 6",
+  "version": "2.4.0",
+  "before_label": "Production today",
+  "before_src": "Release tag v2.3.1 as deployed",
+  "after_label": "After fixes",
+  "after_src": "branch cve-fixes 1a2b3c4d",
+  "git_state": "Branch cve-fixes pushed; pull request open",
+  "scans": {
+    "before_sbom": "scans/orders-service-before.cdx.json",
+    "before_vulns": "scans/orders-service-before.json",
+    "after_sbom": "scans/orders-service-after.cdx.json",
+    "after_vulns": "scans/orders-service-after.json"
+  },
+  "steps": [
+    {"ref": "5e6f7a8b", "what": "Drop-in upgrades: commons-fileupload 1.6.0, commons-io 2.22.0, log4j 1.2 replaced by reload4j 1.2.27", "after": "-"},
+    {"ref": "9c0d1e2f", "what": "Struts 2.5 to 6.x", "after": "41"},
+    {"ref": "1a2b3c4d", "what": "Spring 4.3 to 5.3.39, Spring Security 4.2 to 5.8.16", "after": "18"}
+  ],
+  "vex": {
+    "CVE-2024-38820": ["not_affected", "Needs DataBinder with disallowedFields; the app sets no disallowedFields (grep of the code and XML config)."],
+    "CVE-2025-41249": ["mitigated", "Needs annotations on generic superclass methods used by Spring Security method security; @PreAuthorize is only on concrete controller methods."],
+    "CVE-2026-22732": ["fixed", "Security headers are written before the response is committed (EagerSecurityHeaders filter), so the missing-header case cannot happen."],
+    "CVE-2024-38819": ["in_triage", "Static resources are served by the server, not Spring MVC; to be confirmed on UAT."]
+  },
+  "libs": {},
+  "secrets": [
+    {"kind": "Database password (jdbc.password)", "where": "WEB-INF/classes/app.properties:14", "length": "12", "note": "Move to the server datasource definition and rotate."}
+  ],
+  "testing": [
+    "Built and deployed on a local server with the production configuration; all menu pages and exports checked against the previous version."
+  ],
+  "not_covered": [
+    "Calls to external services were not exercised locally; test them in UAT.",
+    "In-house jars without Maven metadata cannot be checked by any scanner."
+  ],
+  "follow_ups": [
+    ["Deploy", "UAT first, then production."],
+    ["Java 17", "Clears the remaining findings: Spring 6, Spring Security 6, Struts 7."]
+  ]
+}
